@@ -4,11 +4,11 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -106,16 +106,18 @@ public class ConfigScreen extends Screen {
                 section.sectionSelectionBTN.setX(section.sectionSelectionBTN.getX() + scrollLeftBTN.getWidth() + 3);
             }
 
-            scrollLeftBTN.visible = true;
-            scrollRightBTN.visible = true;
+            scrollLeftBTN.setVisible(true);
+            scrollRightBTN.setVisible(true);
             scrollLeftBTN.active = sections.getFirst().sectionSelectionBTN.getX() < scrollLeftBTN.getRight() + 3;
             scrollRightBTN.active = lastBTN.getRight() + 3 > scrollRightBTN.getX();
             horizontalScrollOffset = 0;
             return true;
         }
 
-        scrollLeftBTN.active = scrollLeftBTN.visible = false;
-        scrollRightBTN.active = scrollRightBTN.visible = false;
+        scrollLeftBTN.active = false;
+        scrollLeftBTN.setVisible(false);
+        scrollRightBTN.active = false;
+        scrollRightBTN.setVisible(false);
         horizontalScrollOffset = -1;
         return false;
     }
@@ -162,8 +164,11 @@ public class ConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
-        super.extractBackground(context, mouseX, mouseY, deltaTicks);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+        float deltaTicks = context.partialTicks();
+        super.extractBackground(context);
 
         ConfigSection section = sections.get(selectedSection);
 
@@ -188,16 +193,16 @@ public class ConfigScreen extends Screen {
                     selectionBTN.setX(previousBTN.getX() + previousBTN.getWidth() + 3);
                 }
                 selectionBTN.disableHover = noHover;
-                selectionBTN.extractRenderState(context, mouseX, mouseY, deltaTicks);
+                selectionBTN.extractRenderState(context);
             }
             context.disableScissor();
-            scrollLeftBTN.extractRenderState(context, mouseX, mouseY, deltaTicks);
-            scrollRightBTN.extractRenderState(context, mouseX, mouseY, deltaTicks);
+            scrollLeftBTN.extractRenderState(context);
+            scrollRightBTN.extractRenderState(context);
         }else{
             for (int i = 0; i < sections.size(); i++) {
                 NotSuckyButton selectionBTN = sections.get(i).sectionSelectionBTN;
                 selectionBTN.active = i != selectedSection;
-                selectionBTN.extractRenderState(context, mouseX, mouseY, deltaTicks);
+                selectionBTN.extractRenderState(context);
             }
         }
 
@@ -206,36 +211,36 @@ public class ConfigScreen extends Screen {
 
             float overflow = ((float) section.calculateSectionHeight() / this.height);
             int height = section.height - Mth.lerpInt(overflow, 0, section.height);
-            height = Mth.clamp(height, 20, section.height - 8);
+            height = Math.min(Math.max(height, 20), section.height - 8);
 
             float percentage = (float) -section.scrollOffset / section.calculateSectionHeight();
             int y = Mth.lerpInt(percentage, 57, this.height - 30 - height);
 
             context.fill(x, 57, x + 6, this.height - 30, -16777216);
-            context.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_TEXTURE, x, y, 6, height);
+            context.blitSprite(GuiPipeline.TEXTURED, SCROLLER_TEXTURE, x, y, 6, height);
         }
 
         section.extractRenderState2(context, 57, mouseX, mouseY, deltaTicks);
 
-        super.extractRenderState(context, mouseX, mouseY, deltaTicks);
+        super.extractRenderState(context);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
+    public void extractBackground(GuiGraphicsExtractor context) {
     }
 
     private void extractBackgroundTexture(GuiGraphicsExtractor context) {
-        context.blit(RenderPipelines.GUI_TEXTURED, OPTIONS_BACKGROUND_TEXTURE, 0, 0, 0, 0, this.width, this.height, 32, 32);
+        context.blit(GuiPipeline.TEXTURED, OPTIONS_BACKGROUND_TEXTURE, 0, 0, 0, 0, this.width, this.height, 32, 32);
     }
 
     private void drawHeaderAndFooterSeparators(GuiGraphicsExtractor context) {
-        context.blit(RenderPipelines.GUI_TEXTURED, Screen.HEADER_SEPARATOR, 0, 55, 0.0f, 0.0f, this.width, 2, 32, 2);
-        context.blit(RenderPipelines.GUI_TEXTURED, Screen.FOOTER_SEPARATOR, 0, this.height -30, 0.0f, 0.0f, this.width, 2, 32, 2);
+        context.blit(GuiPipeline.TEXTURED, Screen.HEADER_SEPARATOR, 0, 55, 0.0f, 0.0f, this.width, 2, 32, 2);
+        context.blit(GuiPipeline.TEXTURED, Screen.FOOTER_SEPARATOR, 0, this.height -30, 0.0f, 0.0f, this.width, 2, 32, 2);
     }
 
     private void drawDirtTextureBlurred(GuiGraphicsExtractor context, int x, int y, int width, int height) {
         int color = ARGB.colorFromFloat(.7f, 0, 0, 0);
-        context.blit(RenderPipelines.GUI_TEXTURED, OPTIONS_BACKGROUND_TEXTURE, x, y, 0, 0, width, height, 64, 64);
+        context.blit(GuiPipeline.TEXTURED, OPTIONS_BACKGROUND_TEXTURE, x, y, 0, 0, width, height, 64, 64);
         context.fillGradient(x, y, x + width, y + height, color, color);
     }
 }

@@ -160,7 +160,7 @@ public abstract class ConfigItem<T> {
             this.resetButton.setY(y);
             this.resetButton.setX(width - resetButton.getWidth() - 20);
             resetButton.active = !isValueDefault();
-            resetButton.extractRenderState(context, mouseX, mouseY, delta);
+            resetButton.extractRenderState(context);
         }
 
     }

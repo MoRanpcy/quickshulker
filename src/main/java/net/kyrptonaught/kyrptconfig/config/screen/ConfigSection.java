@@ -93,7 +93,7 @@ public class ConfigSection extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        scrollOffset = Mth.clamp(scrollOffset + (int) (verticalAmount * 15), -calculateSectionHeight(), 0);
+        scrollOffset = Math.min(Math.max(scrollOffset + (int) (verticalAmount * 15), -calculateSectionHeight()), 0);
         return true;
     }
 
@@ -105,7 +105,7 @@ public class ConfigSection extends Screen {
     }
 
     public void extractRenderState(GuiGraphicsExtractor context, int startY, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+        super.extractRenderState(context);
         int runningY = scrollOffset + startY + 5;
         for (ConfigItem<?> configItem : configs) {
             // if (runningY + configItem.getSize() > 55 && runningY < 55 + height)
@@ -124,6 +124,6 @@ public class ConfigSection extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor context) {
     }
 }

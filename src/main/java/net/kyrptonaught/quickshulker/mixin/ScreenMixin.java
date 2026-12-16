@@ -9,6 +9,7 @@ import net.kyrptonaught.quickshulker.client.QuickShulkerModClient;
 import net.kyrptonaught.quickshulker.util.MouseDraggedHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -30,7 +31,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Environment(EnvType.CLIENT)
 public abstract class ScreenMixin {
     @Shadow
-    protected Slot hoveredSlot;
+    protected abstract SlotWidget getHoveredSlot();
 
     @Shadow
     @Final
@@ -61,7 +62,8 @@ public abstract class ScreenMixin {
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void QS$mousePressed(MouseButtonEvent click, boolean doubled, CallbackInfoReturnable<Boolean> cir) {
         if (QuickShulkerMod.getConfig().rightClickInv) {
-            if (this.menu.getCarried().isEmpty() && click.button() == SDLMouse.SDL_BUTTON_RIGHT && this.hoveredSlot != null && this.hoveredSlot.getItem().getCount() == 1) {
+            SlotWidget hovered = getHoveredSlot();
+            if (this.menu.getCarried().isEmpty() && click.button() == SDLMouse.SDL_BUTTON_RIGHT && hovered != null && hovered.slot().getItem().getCount() == 1) {
                 if (handleTrigger()) {
                     this.skipNextRelease = true;
                     cir.setReturnValue(true);
@@ -81,32 +83,35 @@ public abstract class ScreenMixin {
     }
 
     @Inject(
-            method = "extractContents(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V",
+            method = "extractContents(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractLabels(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V",
+                    target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractLabels(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
                     shift = At.Shift.AFTER
             )
     )
-    private void QS$drawForeground(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, CallbackInfo ci){
+    private void QS$drawForeground(GuiGraphicsExtractor context, CallbackInfo ci){
         AbstractContainerScreen<?> screen  = (AbstractContainerScreen<?>) (Object) this;
-        MouseDraggedHandler.beforeDrawForeground(screen, context, mouseX, mouseY);
+        MouseDraggedHandler.beforeDrawForeground(screen, context, context.mouseX(), context.mouseY());
     }
 
     @Unique
     private boolean handleTrigger() {
-        if (this.hoveredSlot != null) {
-            return isValid(this.hoveredSlot.getItem(), ClientUtil.getSlotId(menu, this.hoveredSlot));
+        SlotWidget hovered = getHoveredSlot();
+        if (hovered != null) {
+            return isValid(hovered.slot().getItem(), ClientUtil.getSlotId(menu, hovered.slot()));
         }
         return false;
     }
 
     @Unique
     private boolean isValid(ItemStack stack, int id) {
-        if (this.hoveredSlot.container instanceof Inventory)
+        SlotWidget hovered = getHoveredSlot();
+        if (hovered != null && hovered.slot().container instanceof Inventory)
             if (ClientUtil.CheckAndSend(stack, id)) {
-                QuickShulkerMod.lastMouseX = Minecraft.getInstance().mouseHandler.xpos();
-                QuickShulkerMod.lastMouseY = Minecraft.getInstance().mouseHandler.ypos();
+                com.mojang.blaze3d.platform.Window window = Minecraft.getInstance().getWindow();
+                QuickShulkerMod.lastMouseX = Minecraft.getInstance().mouseHandler.getScaledXPos(window) * window.getScreenWidth() / window.getGuiScaledWidth();
+                QuickShulkerMod.lastMouseY = Minecraft.getInstance().mouseHandler.getScaledYPos(window) * window.getScreenHeight() / window.getGuiScaledHeight();
                 return true;
             }
         return false;

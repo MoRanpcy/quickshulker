@@ -111,11 +111,13 @@ public class BundleItemMenu extends AbstractContainerMenu {
     }
 
     protected float getScrollPosition(int row) {
-        return Mth.clamp((float)row / this.getOverflowRows(), 0.0F, 1.0F);
+        float pos = (float)row / this.getOverflowRows();
+        return pos < 0.0F ? 0.0F : Math.min(pos, 1.0F);
     }
 
     protected float getScrollPosition(float current, double amount){
-        return Mth.clamp(current - (float) (amount / this.getOverflowRows()), 0.0F, 1.0F);
+        float pos = current - (float) (amount / this.getOverflowRows());
+        return pos < 0.0F ? 0.0F : Math.min(pos, 1.0F);
     }
 
     protected int getRow(float scroll){
@@ -128,7 +130,7 @@ public class BundleItemMenu extends AbstractContainerMenu {
 
     class BundleSlot extends Slot {
         public BundleSlot(Container container, int index, int x, int y) {
-            super(container, index, x, y);
+            super(container, index, x, y, Slot.Section.CONTAINER);
         }
 
         @Override

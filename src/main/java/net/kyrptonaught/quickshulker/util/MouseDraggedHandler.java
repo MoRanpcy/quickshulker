@@ -8,6 +8,7 @@ import net.kyrptonaught.quickshulker.mixin.HandledScreenInvoker;
 import net.kyrptonaught.shulkerutils.ShulkerUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.Container;
@@ -44,7 +45,8 @@ public class MouseDraggedHandler {
 
     public static boolean beforeMouseClick(AbstractContainerScreen<?> screen, MouseButtonEvent click){
         if(!QuickShulkerMod.getConfig().supportsMouseDragged) return false;
-        Slot slot = ((HandledScreenInvoker) screen).QS$getSlotAt(click.x(), click.y());
+        SlotWidget hoveredWidget = ((HandledScreenInvoker) screen).QS$getSlotAt();
+        Slot slot = hoveredWidget != null ? hoveredWidget.slot() : null;
         if(slot != null && click.button() == SDLMouse.SDL_BUTTON_RIGHT){
             Minecraft client = ((ScreenAccessor) screen).getClient();
             ItemStack itemStack  = screen.getMenu().getCarried();
@@ -73,18 +75,19 @@ public class MouseDraggedHandler {
                 DRAGGED_SLOTS.clear();
                 return false;
             }
-            Slot slot = ((HandledScreenInvoker) screen).QS$getSlotAt(click.x(), click.y());
+            SlotWidget hoveredWidget = ((HandledScreenInvoker) screen).QS$getSlotAt();
+            Slot slot = hoveredWidget != null ? hoveredWidget.slot() : null;
             if(slot != null && (handler.canDragTo(slot) || slot.mayPickup(client.player))){
                 if(dragMode == DragMode.BUNDLE){
                     if(slot.hasItem() && canInsertIntoContainer(client.player, itemStack, slot.getItem()) && !ShulkerUtils.isShulkerItem(slot.getItem()) && !DRAGGED_SLOTS.contains(slot)){
                         DRAGGED_SLOTS.add(slot);
-                        ((HandledScreenInvoker) screen).QS$onMouseClick(slot, slot.index, click, ContainerInput.PICKUP);
+                        ((HandledScreenInvoker) screen).QS$onMouseClick(hoveredWidget, slot.index, click.button(), ContainerInput.PICKUP);
                         result = true;
                     }
                 }else{
                     if(!slot.hasItem() && !isContainerEmpty(client.player, itemStack) && !DRAGGED_SLOTS.contains(slot)){
                         DRAGGED_SLOTS.add(slot);
-                        ((HandledScreenInvoker) screen).QS$onMouseClick(slot, slot.index, click, ContainerInput.PICKUP);
+                        ((HandledScreenInvoker) screen).QS$onMouseClick(hoveredWidget, slot.index, click.button(), ContainerInput.PICKUP);
                         result = true;
                     }
                 }

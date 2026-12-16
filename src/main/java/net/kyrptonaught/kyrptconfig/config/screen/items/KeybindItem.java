@@ -114,7 +114,7 @@ public class KeybindItem extends ConfigItem<String> {
 
         this.keyButton.setX(resetButton.getX() - resetButton.getWidth() - (keyButton.getWidth() / 2) - 20);
 
-        keyButton.extractRenderState(context, mouseX, mouseY, delta);
+        keyButton.extractRenderState(context);
 
         if(duplicate){
             int m = keyButton.getX() - 6;

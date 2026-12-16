@@ -23,10 +23,10 @@ public class BooleanItem extends ConfigItem<Boolean> {
         super.setValue(value);
         if (value) {
             boolWidget.setMessage(Component.translatable("key.kyrptconfig.config.true"));
-            boolWidget.setButtonColor(DyeColor.LIME.getFireworkColor());
+            boolWidget.setButtonColor(4312372);
         } else {
             boolWidget.setMessage(Component.translatable("key.kyrptconfig.config.false"));
-            boolWidget.setButtonColor(DyeColor.RED.getTextColor());
+            boolWidget.setButtonColor(16711680);
         }
     }
 
@@ -42,6 +42,6 @@ public class BooleanItem extends ConfigItem<Boolean> {
         this.boolWidget.setY(y);
         this.boolWidget.setX(resetButton.getX() - resetButton.getWidth() - (boolWidget.getWidth() / 2) - 20);
 
-        boolWidget.extractRenderState(context, mouseX, mouseY, delta);
+        boolWidget.extractRenderState(context);
     }
 }
