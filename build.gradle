@@ -102,7 +102,7 @@ configurations {
 }
 
 dependencies {
-    jarJar(implementation "me.fallenbreath:conditional-mixin-neoforge:0.6.4")
+    jarJar(implementation "me.fallenbreath:conditional-mixin-neoforge:0.6.5")
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {

@@ -7,13 +7,14 @@ import net.kyrptonaught.quickshulker.client.QuickShulkerClient;
 import net.kyrptonaught.quickshulker.util.MouseDraggedHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.sdl.SDLMouse;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,14 +27,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractContainerScreen.class)
 public abstract class ScreenMixin {
-    @Shadow
-    protected Slot hoveredSlot;
 
     @Shadow
     @Final
     protected AbstractContainerMenu menu;
 
     @Shadow private boolean skipNextRelease;
+
+    @Shadow
+    protected abstract @Nullable SlotWidget getHoveredSlot();
 
     @Inject(method = "init", at = @At("TAIL"))
     private void fixMouse(CallbackInfo ci) {
@@ -58,11 +60,14 @@ public abstract class ScreenMixin {
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void QS$mousePressed(MouseButtonEvent click, boolean doubled, CallbackInfoReturnable<Boolean> cir) {
         if (QuickShulker.getConfig().rightClickInv) {
-            if (this.menu.getCarried().isEmpty() && click.button() == SDLMouse.SDL_BUTTON_RIGHT && this.hoveredSlot != null && this.hoveredSlot.getItem().getCount() == 1) {
-                if (handleTrigger()) {
-                    this.skipNextRelease = true;
-                    cir.setReturnValue(true);
-                    return;
+            if (this.menu.getCarried().isEmpty() && click.isRightMouse()) {
+                SlotWidget hoveredSlotWidget = getHoveredSlot();
+                if (hoveredSlotWidget != null && hoveredSlotWidget.slot().getItem().getCount() == 1) {
+                    if (handleTrigger()) {
+                        this.skipNextRelease = true;
+                        cir.setReturnValue(true);
+                        return;
+                    }
                 }
             }
         }
@@ -78,32 +83,34 @@ public abstract class ScreenMixin {
     }
 
     @Inject(
-            method = "extractContents(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V",
+            method = "extractContents(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractLabels(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V",
+                    target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractLabels(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
                     shift = At.Shift.AFTER
             )
     )
-    private void QS$drawForeground(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, CallbackInfo ci){
-        AbstractContainerScreen<?> screen  = (AbstractContainerScreen<?>) (Object) this;
-        MouseDraggedHandler.beforeDrawForeground(screen, context, mouseX, mouseY);
+    private void QS$drawForeground(GuiGraphicsExtractor graphics, CallbackInfo ci){
+        AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) (Object) this;
+        MouseDraggedHandler.beforeDrawForeground(screen, graphics);
     }
 
     @Unique
     private boolean handleTrigger() {
-        if (this.hoveredSlot != null) {
-            return isValid(this.hoveredSlot.getItem(), ClientUtil.getSlotId(menu, this.hoveredSlot));
+        SlotWidget hoveredSlotWidget = getHoveredSlot();
+        if (hoveredSlotWidget != null) {
+            return isValid(hoveredSlotWidget.slot().getItem(), ClientUtil.getSlotId(menu, hoveredSlotWidget.slot()));
         }
         return false;
     }
 
     @Unique
     private boolean isValid(ItemStack stack, int id) {
-        if (this.hoveredSlot.container instanceof Inventory)
+        SlotWidget hoveredSlotWidget = getHoveredSlot();
+        if (hoveredSlotWidget != null && hoveredSlotWidget.slot().container instanceof Inventory)
             if (ClientUtil.CheckAndSend(stack, id)) {
-                QuickShulker.lastMouseX = Minecraft.getInstance().mouseHandler.xpos();
-                QuickShulker.lastMouseY = Minecraft.getInstance().mouseHandler.ypos();
+                QuickShulker.lastMouseX = ((MouseHandlerAccessor) Minecraft.getInstance().mouseHandler).getXpos();
+                QuickShulker.lastMouseY = ((MouseHandlerAccessor) Minecraft.getInstance().mouseHandler).getYpos();
                 return true;
             }
         return false;

@@ -108,17 +108,17 @@ public class KeybindItem extends ConfigItem<String> {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int x, int y, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, x, y, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y) {
+        super.extractRenderState(graphics, x, y);
         this.keyButton.setY(y);
 
         this.keyButton.setX(resetButton.getX() - resetButton.getWidth() - (keyButton.getWidth() / 2) - 20);
 
-        keyButton.extractRenderState(context, mouseX, mouseY, delta);
+        keyButton.extractRenderState(graphics);
 
         if(duplicate){
             int m = keyButton.getX() - 6;
-            context.fill(m, y, m + 3, keyButton.getBottom(), -256);
+            graphics.fill(m, y, m + 3, keyButton.getBottom(), -256);
         }
     }
 }

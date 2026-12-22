@@ -12,7 +12,7 @@ import java.util.function.Supplier;
 public class MenuTypes {
 
     public static final DeferredRegister<MenuType<?>> MENU_TYPES = DeferredRegister.create(
-            BuiltInRegistries.MENU,
+            BuiltInRegistries.MENU.key(),
             QuickShulker.MOD_ID
     );
 

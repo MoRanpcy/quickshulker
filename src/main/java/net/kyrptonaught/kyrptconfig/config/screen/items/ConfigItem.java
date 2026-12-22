@@ -146,41 +146,43 @@ public abstract class ConfigItem<T> {
         return false;
     }
 
-    public void extractRenderState(GuiGraphicsExtractor context, int x, int y, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y) {
         if (isHidden) return;
 
         int width = Minecraft.getInstance().getWindow().getGuiScaledWidth();
         int height = y + getHeaderSize();
-        if (mouseY > y && mouseY < height)
-            context.fill(0, y - 1, width, height + 1, ARGB.color(50, 255, 255, 255));
+        if (graphics.mouseY() > y && graphics.mouseY() < height)
+            graphics.fill(0, y - 1, width, height + 1, ARGB.color(50, 255, 255, 255));
 
-        context.text(Minecraft.getInstance().font, this.fieldTitle, x, y + 6, -1, true);
+        graphics.text(Minecraft.getInstance().font, this.fieldTitle, x, y + 6, -1, true);
 
         if (resetButton != null) {
             this.resetButton.setY(y);
             this.resetButton.setX(width - resetButton.getWidth() - 20);
             resetButton.active = !isValueDefault();
-            resetButton.extractRenderState(context, mouseX, mouseY, delta);
+            resetButton.extractRenderState(graphics);
         }
 
     }
 
-    public void extractRenderState2(GuiGraphicsExtractor context, int x, int y, int mouseX, int mouseY, float delta) {
+    public void extractRenderState2(GuiGraphicsExtractor graphics, int x, int y) {
         if (isHidden) return;
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         if (mouseX > x && mouseX < x + Minecraft.getInstance().font.width(fieldTitle) &&
                 mouseY > y && mouseY < y + 12)
-            renderToolTip(context, mouseX, mouseY);
+            renderToolTip(graphics, mouseX, mouseY);
     }
 
-    public void renderToolTip(GuiGraphicsExtractor context, int x, int y) {
+    public void renderToolTip(GuiGraphicsExtractor graphics, int x, int y) {
         if (toolTipText != null && requiresRestart) {
             List<Component> newList = new ArrayList<>(toolTipText);
             newList.add(Component.translatable("key.kyrptconfig.config.restartRequired"));
-            context.setComponentTooltipForNextFrame(Minecraft.getInstance().font, newList, x, y);
+            graphics.setComponentTooltipForNextFrame(Minecraft.getInstance().font, newList, x, y);
         } else if (toolTipText != null)
-            context.setComponentTooltipForNextFrame(Minecraft.getInstance().font, toolTipText, x, y);
+            graphics.setComponentTooltipForNextFrame(Minecraft.getInstance().font, toolTipText, x, y);
         else if (requiresRestart) {
-            context.setTooltipForNextFrame(Minecraft.getInstance().font, Component.translatable("key.kyrptconfig.config.restartRequired"), x, y);
+            graphics.setTooltipForNextFrame(Minecraft.getInstance().font, Component.translatable("key.kyrptconfig.config.restartRequired"), x, y);
         }
     }
 }

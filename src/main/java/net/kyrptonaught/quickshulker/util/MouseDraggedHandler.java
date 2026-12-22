@@ -8,6 +8,7 @@ import net.kyrptonaught.quickshulker.mixin.HandledScreenInvoker;
 import net.kyrptonaught.shulkerutils.ShulkerUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.Container;
@@ -16,7 +17,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import org.lwjgl.sdl.SDLMouse;
 
 import java.util.Set;
 
@@ -44,8 +44,9 @@ public class MouseDraggedHandler {
 
     public static boolean beforeMouseClick(AbstractContainerScreen<?> screen, MouseButtonEvent click){
         if(!QuickShulker.getConfig().supportsMouseDragged) return false;
-        Slot slot = ((HandledScreenInvoker) screen).QS$getSlotAt(click.x(), click.y());
-        if(slot != null && click.button() == SDLMouse.SDL_BUTTON_RIGHT){
+        SlotWidget slotWidget = ((HandledScreenInvoker) screen).QS$getHoveredSlot();
+        Slot slot = slotWidget == null ? null : slotWidget.slot();
+        if(slot != null && click.isRightMouse()){
             Minecraft client = ((ScreenAccessor) screen).getClient();
             ItemStack itemStack  = screen.getMenu().getCarried();
             Container inv = Util.getQuickItemInventory(client.player, itemStack);
@@ -68,23 +69,24 @@ public class MouseDraggedHandler {
             Minecraft client = ((ScreenAccessor) screen).getClient();
             AbstractContainerMenu handler = screen.getMenu();
             ItemStack itemStack = handler.getCarried();
-            if(click.button() != SDLMouse.SDL_BUTTON_RIGHT){
+            if(!click.isRightMouse()){
                 dragMode = null;
                 DRAGGED_SLOTS.clear();
                 return false;
             }
-            Slot slot = ((HandledScreenInvoker) screen).QS$getSlotAt(click.x(), click.y());
+            SlotWidget slotWidget = ((HandledScreenInvoker) screen).QS$getHoveredSlot();
+            Slot slot = slotWidget == null ? null : slotWidget.slot();
             if(slot != null && (handler.canDragTo(slot) || slot.mayPickup(client.player))){
                 if(dragMode == DragMode.BUNDLE){
                     if(slot.hasItem() && canInsertIntoContainer(client.player, itemStack, slot.getItem()) && !ShulkerUtils.isShulkerItem(slot.getItem()) && !DRAGGED_SLOTS.contains(slot)){
                         DRAGGED_SLOTS.add(slot);
-                        ((HandledScreenInvoker) screen).QS$onMouseClick(slot, slot.index, click, ContainerInput.PICKUP);
+                        ((HandledScreenInvoker) screen).QS$onMouseClick(slotWidget, slot.index, HandledScreenInvoker.QS$getContainerClickButton(click), ContainerInput.PICKUP);
                         result = true;
                     }
                 }else{
                     if(!slot.hasItem() && !isContainerEmpty(client.player, itemStack) && !DRAGGED_SLOTS.contains(slot)){
                         DRAGGED_SLOTS.add(slot);
-                        ((HandledScreenInvoker) screen).QS$onMouseClick(slot, slot.index, click, ContainerInput.PICKUP);
+                        ((HandledScreenInvoker) screen).QS$onMouseClick(slotWidget, slot.index, HandledScreenInvoker.QS$getContainerClickButton(click), ContainerInput.PICKUP);
                         result = true;
                     }
                 }
@@ -97,7 +99,7 @@ public class MouseDraggedHandler {
         if(!QuickShulker.getConfig().supportsMouseDragged) return false;
         if(dragMode != null){
             dragMode = null;
-            if(click.button() == SDLMouse.SDL_BUTTON_RIGHT && !DRAGGED_SLOTS.isEmpty()){
+            if(click.isRightMouse() && !DRAGGED_SLOTS.isEmpty()){
                 DRAGGED_SLOTS.clear();
                 return true;
             }
@@ -105,11 +107,11 @@ public class MouseDraggedHandler {
         return false;
     }
 
-    public static void beforeDrawForeground(AbstractContainerScreen<?> screen, GuiGraphicsExtractor context, int mouseX, int mouseY){
+    public static void beforeDrawForeground(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics){
         AbstractContainerMenu handler = screen.getMenu();
         for(Slot slot : handler.slots){
             if(DRAGGED_SLOTS.contains(slot)){
-                context.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0x80FFFFFF);
+                graphics.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0x80FFFFFF);
             }
         }
     }

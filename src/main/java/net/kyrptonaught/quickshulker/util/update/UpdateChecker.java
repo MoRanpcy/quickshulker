@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.util.Util;
 import net.neoforged.fml.ModList;
-import net.neoforged.fml.VersionChecker;
+import net.neoforged.neoforge.common.VersionChecker;
 import net.neoforged.neoforgespi.language.IModInfo;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -235,7 +235,7 @@ public class UpdateChecker {
             UpdateInfo info = checkForUpdates(false);
             if (info == null) return;
             try {
-                Field field = VersionChecker.class.getDeclaredField("results");
+                Field field = VersionChecker.class.getDeclaredField("RESULTS");
                 field.setAccessible(true);
                 Object obj = field.get(null);
                 Map<IModInfo, VersionChecker.CheckResult> results = (Map<IModInfo, VersionChecker.CheckResult>) obj;

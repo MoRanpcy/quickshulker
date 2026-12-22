@@ -15,7 +15,8 @@
     "ScreenMixin",
     "CreativeSlotMixin",
     "HandledScreenInvoker",
-    "ScreenAccessor"
+    "ScreenAccessor",
+    "MouseHandlerAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

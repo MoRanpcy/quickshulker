@@ -1,17 +1,18 @@
 package net.kyrptonaught.quickshulker.gui;
 
 import net.kyrptonaught.quickshulker.QuickShulker;
+import net.kyrptonaught.quickshulker.gui.screen.BundleItemMenu;
 import net.kyrptonaught.quickshulker.gui.screen.BundleItemScreen;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
-@EventBusSubscriber(modid = QuickShulker.MOD_ID, value = Dist.CLIENT)
+import java.util.function.Supplier;
+
 public class MenuScreens {
 
-    @SubscribeEvent
-    public static void registerMenuScreens(RegisterMenuScreensEvent event){
-        event.register(MenuTypes.BUNDLE_ITEM.get(), BundleItemScreen::new);
-    }
+    public static final DeferredRegister<net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor<?, ?>> MENU_SCREENS = DeferredRegister.create(
+            BuiltInClientRegistries.MENU_SCREEN.key(),
+            QuickShulker.MOD_ID);
+
+    public static final Supplier<net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor<BundleItemMenu, BundleItemScreen>> BUNDLE_ITEM = MENU_SCREENS.register("bundle_item", () -> BundleItemScreen::new);
 }

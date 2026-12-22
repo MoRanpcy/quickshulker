@@ -26,10 +26,10 @@ public class NotSuckyButton extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         if (disableHover) isHovered = false;
 
-        this.extractDefaultSprite(context);
-        this.extractDefaultLabel(context.textRenderer());
+        this.extractDefaultSprite(graphics);
+        this.extractDefaultLabel(graphics.textRenderer());
     }
 }

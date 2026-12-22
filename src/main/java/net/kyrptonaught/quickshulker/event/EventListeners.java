@@ -49,7 +49,7 @@ public class EventListeners {
     public static void containerClosedListener(ServerPlayer player){
         if(QuickShulker.getConfig().playSound) {
             int selectedSlot = ((ItemInventoryContainer) player.containerMenu).getUsedSlotInPlayerInv();
-            if (selectedSlot != -1) Util.playCloseSound(player, selectedSlot);
+            if (selectedSlot >= 0) Util.playCloseSound(player, selectedSlot);
         }
     }
 }

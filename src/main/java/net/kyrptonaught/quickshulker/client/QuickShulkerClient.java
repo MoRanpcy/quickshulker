@@ -5,6 +5,7 @@ import net.kyrptonaught.quickshulker.QuickShulker;
 import net.kyrptonaught.quickshulker.api.RegisterQuickShulkerClient;
 import net.kyrptonaught.quickshulker.config.ModConfigMenu;
 import net.kyrptonaught.quickshulker.event.ModKeyCallback;
+import net.kyrptonaught.quickshulker.gui.MenuScreens;
 import net.kyrptonaught.quickshulker.network.EnderChestS2CSyncPacket;
 import net.kyrptonaught.quickshulker.network.OpenInventoryPacket;
 import net.kyrptonaught.quickshulker.util.EnderChestSyncHandler;
@@ -14,6 +15,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.inventory.PlayerEnderChestContainer;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -30,8 +32,9 @@ import java.util.ServiceLoader;
 @EventBusSubscriber(modid = QuickShulker.MOD_ID, value = Dist.CLIENT)
 public class QuickShulkerClient {
 
-    public QuickShulkerClient(ModContainer container) {
+    public QuickShulkerClient(IEventBus modEventBus, ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, (modContainer, screen) ->  ModConfigMenu.getModConfigMenu(screen));
+        MenuScreens.MENU_SCREENS.register(modEventBus);
     }
 
     @SubscribeEvent
