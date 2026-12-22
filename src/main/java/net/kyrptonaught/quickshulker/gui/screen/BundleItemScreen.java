@@ -1,16 +1,15 @@
 package net.kyrptonaught.quickshulker.gui.screen;
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
-import org.lwjgl.sdl.SDLMouse;
 
 @Environment(EnvType.CLIENT)
 public class BundleItemScreen extends AbstractContainerScreen<BundleItemMenu> {
@@ -39,35 +38,35 @@ public class BundleItemScreen extends AbstractContainerScreen<BundleItemMenu> {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
-        super.extractRenderState(context, mouseX, mouseY, deltaTicks);
-        this.extractTooltip(context, mouseX, mouseY);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
-        super.extractBackground(context, mouseX, mouseY, deltaTicks);
-        context.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_TEXTURE, this.leftPos, this.topPos, 0.0F, 0.0F, this.imageWidth, ROWS_COUNT * 18 + 17, 256, 256);
-        context.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_TEXTURE, this.leftPos, this.topPos + ROWS_COUNT * 18 + 17, 0.0F, 126.0F, this.imageWidth, 96, 256, 256);
-        this.drawScrollbarBackground(context);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, CONTAINER_TEXTURE, this.leftPos, this.topPos, 0.0F, 0.0F, this.imageWidth, ROWS_COUNT * 18 + 17, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, CONTAINER_TEXTURE, this.leftPos, this.topPos + ROWS_COUNT * 18 + 17, 0.0F, 126.0F, this.imageWidth, 96, 256, 256);
+        this.drawScrollbarBackground(graphics);
         int i = this.leftPos + 156;
         int j = this.topPos + 18;
         int k = j + 88;
-        context.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_TEXTURE, i, j + (int) ((k - j - SCROLLBAR_HEIGHT) * this.scrollPosition), SCROLLBAR_WIDTH, SCROLLBAR_HEIGHT);
+        graphics.blitSprite(GuiPipeline.TEXTURED, SCROLLER_TEXTURE, i, j + (int) ((k - j - SCROLLBAR_HEIGHT) * this.scrollPosition), SCROLLBAR_WIDTH, SCROLLBAR_HEIGHT);
+        if (isClickInScrollbar(graphics.mouseX(), graphics.mouseY())) {
+            graphics.requestCursor(this.scrolling ? CursorTypes.RESIZE_NS : CursorTypes.POINTING_HAND);
+        }
     }
-
-
 
     public void drawScrollbarBackground(GuiGraphicsExtractor context){
         int i = this.leftPos + 8 + COLUMNS_COUNT * 18 - 1;
         int j = this.topPos + 18 - 1;
-        context.blit(RenderPipelines.GUI_TEXTURED, SCROLLBAR_BACKGROUND_TEXTURE, i, j, 170, 17, 18, 72, 256, 256);
-        context.blit(RenderPipelines.GUI_TEXTURED, SCROLLBAR_BACKGROUND_TEXTURE, i, j + 72, 170, 111, 18, 18, 256, 256);
+        context.blit(GuiPipeline.TEXTURED, SCROLLBAR_BACKGROUND_TEXTURE, i, j, 170, 17, 18, 72, 256, 256);
+        context.blit(GuiPipeline.TEXTURED, SCROLLBAR_BACKGROUND_TEXTURE, i, j + 72, 170, 111, 18, 18, 256, 256);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        if(click.button() == SDLMouse.SDL_BUTTON_LEFT){
+        if(click.isLeftMouse()){
             if(this.isClickInScrollbar(click.x(), click.y())){
                 return this.scrolling = true;
             }
@@ -85,7 +84,7 @@ public class BundleItemScreen extends AbstractContainerScreen<BundleItemMenu> {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent click) {
-        if(click.button() == SDLMouse.SDL_BUTTON_LEFT){
+        if(click.isLeftMouse()){
             this.scrolling = false;
         }
 
@@ -96,6 +95,7 @@ public class BundleItemScreen extends AbstractContainerScreen<BundleItemMenu> {
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         this.scrollPosition = this.menu.getScrollPosition(this.scrollPosition, verticalAmount);
         this.menu.scrollItems(this.scrollPosition);
+        this.updateSlotWidgets();
         return true;
     }
 
@@ -105,8 +105,9 @@ public class BundleItemScreen extends AbstractContainerScreen<BundleItemMenu> {
             int i = this.topPos + 18;
             int j = i + 88;
             this.scrollPosition = ((float) click.y() - i - 7.5F) / (j - i - 15.0F);
-            this.scrollPosition = Mth.clamp(this.scrollPosition, 0.0F, 1.0F);
+            this.scrollPosition = Math.clamp(this.scrollPosition, 0.0F, 1.0F);
             this.menu.scrollItems(this.scrollPosition);
+            this.updateSlotWidgets();
             return true;
         }else {
             return super.mouseDragged(click, offsetX, offsetY);

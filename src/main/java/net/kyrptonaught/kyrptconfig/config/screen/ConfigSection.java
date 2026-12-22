@@ -7,7 +7,6 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -93,7 +92,7 @@ public class ConfigSection extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        scrollOffset = Mth.clamp(scrollOffset + (int) (verticalAmount * 15), -calculateSectionHeight(), 0);
+        scrollOffset = Math.clamp(scrollOffset + (int) (verticalAmount * 15), -calculateSectionHeight(), 0);
         return true;
     }
 
@@ -104,26 +103,26 @@ public class ConfigSection extends Screen {
         return sectionSize - visibleHeight;
     }
 
-    public void extractRenderState(GuiGraphicsExtractor context, int startY, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int startY) {
+        super.extractRenderState(graphics);
         int runningY = scrollOffset + startY + 5;
         for (ConfigItem<?> configItem : configs) {
             // if (runningY + configItem.getSize() > 55 && runningY < 55 + height)
-            configItem.extractRenderState(context, 20, runningY, mouseX, mouseY, delta);
+            configItem.extractRenderState(graphics, 20, runningY);
             runningY += configItem.getSize() + 3;
         }
 
     }
 
-    public void extractRenderState2(GuiGraphicsExtractor context, int startY, int mouseX, int mouseY, float delta) {
+    public void extractRenderState2(GuiGraphicsExtractor graphics, int startY) {
         int runningY = scrollOffset + startY + 5;
         for (ConfigItem<?> configItem : configs) {
-            configItem.extractRenderState2(context, 20, runningY, mouseX, mouseY, delta);
+            configItem.extractRenderState2(graphics, 20, runningY);
             runningY += configItem.getSize() + 3;
         }
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
     }
 }

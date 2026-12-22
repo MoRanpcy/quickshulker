@@ -23,12 +23,12 @@ public class MouseMixin {
                     target = "Lnet/minecraft/client/gui/screens/Screen;mouseClicked(Lnet/minecraft/client/input/MouseButtonEvent;Z)Z"
             )
     )
-    public boolean QS$mouseClicked(Screen screen, MouseButtonEvent click, boolean bl2, Operation<Boolean> original){
+    public boolean QS$mouseClicked(Screen screen, MouseButtonEvent click, boolean doubleClick, Operation<Boolean> original){
         boolean result = false;
         if(screen instanceof AbstractContainerScreen<?> handledScreen){
             result = MouseDraggedHandler.beforeMouseClick(handledScreen, click);
         }
-        return result || original.call(screen, click, bl2);
+        return result || original.call(screen, click, doubleClick);
     }
 
     @WrapOperation(

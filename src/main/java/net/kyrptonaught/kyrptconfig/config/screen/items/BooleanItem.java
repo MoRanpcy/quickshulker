@@ -3,8 +3,10 @@ package net.kyrptonaught.kyrptconfig.config.screen.items;
 import net.kyrptonaught.kyrptconfig.config.screen.NotSuckyButton;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.blockentity.AbstractSignRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.component.FireworkExplosion;
 
 public class BooleanItem extends ConfigItem<Boolean> {
     private final NotSuckyButton boolWidget;
@@ -23,10 +25,10 @@ public class BooleanItem extends ConfigItem<Boolean> {
         super.setValue(value);
         if (value) {
             boolWidget.setMessage(Component.translatable("key.kyrptconfig.config.true"));
-            boolWidget.setButtonColor(DyeColor.LIME.getFireworkColor());
+            boolWidget.setButtonColor(FireworkExplosion.DEFAULT_COLOR_TINTS.pick(DyeColor.LIME));
         } else {
             boolWidget.setMessage(Component.translatable("key.kyrptconfig.config.false"));
-            boolWidget.setButtonColor(DyeColor.RED.getTextColor());
+            boolWidget.setButtonColor(AbstractSignRenderer.BRIGHT_TEXT_COLORS.pick(DyeColor.RED));
         }
     }
 
@@ -37,11 +39,11 @@ public class BooleanItem extends ConfigItem<Boolean> {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int x, int y, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, x, y, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y) {
+        super.extractRenderState(graphics, x, y);
         this.boolWidget.setY(y);
         this.boolWidget.setX(resetButton.getX() - resetButton.getWidth() - (boolWidget.getWidth() / 2) - 20);
 
-        boolWidget.extractRenderState(context, mouseX, mouseY, delta);
+        boolWidget.extractRenderState(graphics);
     }
 }
